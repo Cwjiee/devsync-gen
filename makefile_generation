@@ -16,6 +16,12 @@ read CLIENT_CMD
 echo -n "which port will the server use (example: 8000): "
 read SERVER_PORT
 
+echo -n "input backend directory (e.g. . or backend): "
+read BACKEND_DIR
+
+echo -n "input frontend directory (e.g. . or frontend): "
+read FRONTEND_DIR
+
 echo "Creating: $filename"
 
 cat > "$filename"<< 'EOF'
@@ -23,6 +29,8 @@ SERVER_CMD := REPLACE_SERVER_CMD
 CLIENT_CMD := REPLACE_CLIENT_CMD
 SERVER_PORT := REPLACE_SERVER_PORT
 SERVER_HOST := localhost 
+BACKEND_DIR := REPLACE_BACKEND_DIR
+FRONTEND_DIR := REPLACE_FRONTEND_DIR
 
 purple := \033[0;32m
 reset = \033[0m
@@ -34,7 +42,7 @@ RESET := $(shell printf "\033[0m")
 dev:
 	@echo "${purple}=== Starting Development Environment ===${reset}"; \
 
-	( $(SERVER_CMD) 2>&1 | sed -l "s/^/$(CYAN)[server] $(RESET)/" ) & \
+	( cd $(BACKEND_DIR) && $(SERVER_CMD) 2>&1 | sed -l "s/^/$(CYAN)[server] $(RESET)/" ) & \
 		SERVER_PID=$$!; \
 		echo "${purple}Server running with PID: $$SERVER_PID${reset}"; \
 		echo "${purple}Waiting for server on port $(SERVER_PORT)...${reset}"; \
@@ -42,7 +50,7 @@ dev:
 	while ! nc -z $(SERVER_HOST) $(SERVER_PORT); do sleep 0.5; done; \
 
 	echo "${purple}Server ready! Starting client...${reset}"; \
-		( $(CLIENT_CMD) 2>&1 | sed -l "s/^/$(MAGENTA)[client] $(RESET)/" ) & \
+		( cd $(FRONTEND_DIR) && $(CLIENT_CMD) 2>&1 | sed -l "s/^/$(MAGENTA)[client] $(RESET)/" ) & \
 		CLIENT_PID=$$!; \
 		echo "${purple}Client running with PID: $$CLIENT_PID${reset}"; \
 
@@ -56,5 +64,7 @@ sed -i '' "s|RETRY_DELAY|0.5|g" "$filename" 2>/dev/null || true
 sed -i '' "s|REPLACE_SERVER_CMD|$SERVER_CMD|g" "$filename"
 sed -i '' "s|REPLACE_CLIENT_CMD|$CLIENT_CMD|g" "$filename"
 sed -i '' "s|REPLACE_SERVER_PORT|$SERVER_PORT|g" "$filename"
+sed -i '' "s|REPLACE_BACKEND_DIR|$BACKEND_DIR|g" "$filename"
+sed -i '' "s|REPLACE_FRONTEND_DIR|$FRONTEND_DIR|g" "$filename"
 
 echo "Done! Run 'make dev' to start."
