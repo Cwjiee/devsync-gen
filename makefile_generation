@@ -7,20 +7,35 @@ if [[ -e "${filename}" ]]; then
   exit 1
 fi
 
-echo -n "input server command: "
-read SERVER_CMD
+config_file="${PWD}/.makefile-gen-config"
 
-echo -n "input client command: "
-read CLIENT_CMD
+if [[ -e "${config_file}" ]]; then
+  echo "Loading existing configuration from ${config_file}..."
+  source "${config_file}"
+else
+  echo -n "input server command: "
+  read SERVER_CMD
 
-echo -n "which port will the server use (example: 8000): "
-read SERVER_PORT
+  echo -n "input client command: "
+  read CLIENT_CMD
 
-echo -n "input backend directory (e.g. . or backend): "
-read BACKEND_DIR
+  echo -n "which port will the server use (example: 8000): "
+  read SERVER_PORT
 
-echo -n "input frontend directory (e.g. . or frontend): "
-read FRONTEND_DIR
+  echo -n "input backend directory (e.g. . or backend): "
+  read BACKEND_DIR
+
+  echo -n "input frontend directory (e.g. . or frontend): "
+  read FRONTEND_DIR
+
+  cat > "${config_file}" << EOF_CONF
+SERVER_CMD="${SERVER_CMD}"
+CLIENT_CMD="${CLIENT_CMD}"
+SERVER_PORT="${SERVER_PORT}"
+BACKEND_DIR="${BACKEND_DIR}"
+FRONTEND_DIR="${FRONTEND_DIR}"
+EOF_CONF
+fi
 
 echo "Creating: $filename"
 
