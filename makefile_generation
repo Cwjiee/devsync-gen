@@ -9,24 +9,16 @@ fi
 
 config_file="${PWD}/.makefile-gen-config"
 
-if [[ -e "${config_file}" ]]; then
-  echo "Loading existing configuration from ${config_file}..."
-  source "${config_file}"
-else
-  echo -n "input server command: "
-  read SERVER_CMD
-
-  echo -n "input client command: "
-  read CLIENT_CMD
-
-  echo -n "which port will the server use (example: 8000): "
-  read SERVER_PORT
-
-  echo -n "input backend directory (e.g. . or backend): "
-  read BACKEND_DIR
-
-  echo -n "input frontend directory (e.g. . or frontend): "
-  read FRONTEND_DIR
+echo -n "input server command: "
+read SERVER_CMD
+echo -n "input client command: "
+read CLIENT_CMD
+echo -n "which port will the server use (example: 8000): "
+read SERVER_PORT
+echo -n "input backend directory (e.g. . or backend): "
+read BACKEND_DIR
+echo -n "input frontend directory (e.g. . or frontend): "
+read FRONTEND_DIR
 
   cat > "${config_file}" << EOF_CONF
 SERVER_CMD="${SERVER_CMD}"
@@ -35,11 +27,14 @@ SERVER_PORT="${SERVER_PORT}"
 BACKEND_DIR="${BACKEND_DIR}"
 FRONTEND_DIR="${FRONTEND_DIR}"
 EOF_CONF
-fi
 
 echo "Creating: $filename"
 
-cat > "$filename"<< 'EOF'
+# We use a literal tab character here. 
+# Note: Most editors will convert tabs to spaces, so we use a trick to ensure a real tab is written.
+TAB=$'\t'
+
+cat > "$filename" << EOF
 SERVER_CMD := REPLACE_SERVER_CMD
 CLIENT_CMD := REPLACE_CLIENT_CMD
 SERVER_PORT := REPLACE_SERVER_PORT
@@ -49,33 +44,28 @@ FRONTEND_DIR := REPLACE_FRONTEND_DIR
 
 purple := \033[0;32m
 reset = \033[0m
-RED := $(shell printf "\033[0;31m")
-CYAN := $(shell printf "\033[0;36m")
-MAGENTA := $(shell printf "\033[0;35m")
-RESET := $(shell printf "\033[0m")
+RED := \$(shell printf "\033[0;31m")
+CYAN := \$(shell printf "\033[0;36m")
+MAGENTA := \$(shell printf "\033[0;35m")
+RESET := \$(shell printf "\033[0m")
 
 dev:
-	@echo "${purple}=== Starting Development Environment ===${reset}"; \
-
-	( cd $(BACKEND_DIR) && $(SERVER_CMD) 2>&1 | sed -l "s/^/$(CYAN)[server] $(RESET)/" ) & \
-		SERVER_PID=$$!; \
-		echo "${purple}Server running with PID: $$SERVER_PID${reset}"; \
-		echo "${purple}Waiting for server on port $(SERVER_PORT)...${reset}"; \
-
-	while ! nc -z $(SERVER_HOST) $(SERVER_PORT); do sleep 0.5; done; \
-
-	echo "${purple}Server ready! Starting client...${reset}"; \
-		( cd $(FRONTEND_DIR) && $(CLIENT_CMD) 2>&1 | sed -l "s/^/$(MAGENTA)[client] $(RESET)/" ) & \
-		CLIENT_PID=$$!; \
-		echo "${purple}Client running with PID: $$CLIENT_PID${reset}"; \
-
-	wait $$SERVER_PID $$CLIENT_PID; \
-		echo "=== One process exited. Cleaning up ==="; \
-		kill $$SERVER_PID $$CLIENT_PID 2>/dev/null;
-	EOF
+${TAB}@echo "\${purple}=== Starting Development Environment ===\${reset}"; \\
+${TAB}( cd \$(BACKEND_DIR) && \$(SERVER_CMD) 2>&1 | sed -l "s/^/\$(CYAN)[server] \$(RESET)/" ) & \\
+${TAB}SERVER_PID=\$\$!; \\
+${TAB}echo "\${purple}Server running with PID: \$\$SERVER_PID\${reset}"; \\
+${TAB}echo "\${purple}Waiting for server on port \$(SERVER_PORT)...\${reset}"; \\
+${TAB}while ! nc -z \$(SERVER_HOST) \$(SERVER_PORT); do sleep 0.5; done; \\
+${TAB}echo "\${purple}Server ready! Starting client...\${reset}"; \\
+${TAB}( cd \$(FRONTEND_DIR) && \$(CLIENT_CMD) 2>&1 | sed -l "s/^/\$(MAGENTA)[client] \$(RESET)/" ) & \\
+${TAB}CLIENT_PID=\$\$!; \\
+${TAB}echo "\${purple}Client running with PID: \$\$CLIENT_PID\${reset}"; \\
+${TAB}wait \$\$SERVER_PID \$\$CLIENT_PID; \\
+${TAB}echo "=== One process exited. Cleaning up ==="; \\
+${TAB}kill \$\$SERVER_PID \$\$CLIENT_PID 2>/dev/null || true
+EOF
 
 # Now use sed to swap in the user inputs into the generated file safely
-sed -i '' "s|RETRY_DELAY|0.5|g" "$filename" 2>/dev/null || true
 sed -i '' "s|REPLACE_SERVER_CMD|$SERVER_CMD|g" "$filename"
 sed -i '' "s|REPLACE_CLIENT_CMD|$CLIENT_CMD|g" "$filename"
 sed -i '' "s|REPLACE_SERVER_PORT|$SERVER_PORT|g" "$filename"
