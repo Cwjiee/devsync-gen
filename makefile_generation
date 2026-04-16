@@ -7,7 +7,7 @@ if [[ -e "${filename}" ]]; then
   exit 1
 fi
 
-config_file="${PWD}/.makefile-gen-config"
+# config_file="${PWD}/.makefile-gen-config"
 
 echo -n "input server command: "
 read SERVER_CMD
@@ -20,13 +20,13 @@ read BACKEND_DIR
 echo -n "input frontend directory (e.g. . or frontend): "
 read FRONTEND_DIR
 
-  cat > "${config_file}" << EOF_CONF
-SERVER_CMD="${SERVER_CMD}"
-CLIENT_CMD="${CLIENT_CMD}"
-SERVER_PORT="${SERVER_PORT}"
-BACKEND_DIR="${BACKEND_DIR}"
-FRONTEND_DIR="${FRONTEND_DIR}"
-EOF_CONF
+#   cat > "${config_file}" << EOF_CONF
+# SERVER_CMD="${SERVER_CMD}"
+# CLIENT_CMD="${CLIENT_CMD}"
+# SERVER_PORT="${SERVER_PORT}"
+# BACKEND_DIR="${BACKEND_DIR}"
+# FRONTEND_DIR="${FRONTEND_DIR}"
+# EOF_CONF
 
 echo "Creating: $filename"
 
